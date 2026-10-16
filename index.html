@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>NOVA AI 客服體驗</title>
+  <title>MAVQI｜RYQI AI 客服體驗</title>
 
   <style>
     * {
@@ -53,6 +53,21 @@
       font-weight: bold;
       margin-bottom: 5px;
       color: #111827;
+    }
+
+    /* Both experimental conditions share the same neutral brand wordmark. */
+    .brand-wordmark {
+      display: inline-block;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin-right: 9px;
+    }
+
+    .assistant-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #475569;
     }
 
     .status {
@@ -202,7 +217,7 @@
 
     <div class="chat-header">
       <div class="chat-title">
-        NOVA 購物 AI 客服
+        <span class="brand-wordmark">MAVQI</span><span class="assistant-name">RYQI AI 客服</span>
       </div>
       <div class="status">
         ● 線上
@@ -213,7 +228,7 @@
       <div class="intro">
         歡迎參與本次 AI 客服使用體驗。
         <br><br>
-        請想像您最近在 NOVA 購物平台購買了一件衣服，
+        請想像您最近在 MAVQI 購物平台購買了一件衣服，
         原定昨日送達，但物流資訊已連續三天沒有更新，
         至今仍未收到商品。
         <br><br>
@@ -372,7 +387,7 @@
         ],
 
         common:
-          "最新配送狀態可於 NOVA 訂單頁面查看；如果後續仍有配送問題，歡迎再次聯繫客服。"
+          "最新配送狀態可於 MAVQI 訂單頁面查看；如果後續仍有配送問題，歡迎再次聯繫客服。"
       }
 
     ];
@@ -387,7 +402,7 @@
 
       showTyping(() => {
         addMessage(
-          "您好，我是 NOVA 購物 AI 客服 😊 請問今天需要什麼協助？",
+          "您好，我是 MAVQI 的 AI 客服 RYQI 😊 請問今天需要什麼協助？",
           "bot"
         );
 
