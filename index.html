@@ -118,6 +118,45 @@
       color: #1e3a8a;
     }
 
+    .message-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+
+    .message-row.user-row {
+      flex-direction: row-reverse;
+    }
+
+    .message-row .message {
+      max-width: calc(100% - 42px);
+      margin: 0;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .avatar svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .inline-emoji {
+      height: 1.2em;
+      width: auto;
+      vertical-align: -0.22em;
+      margin: 0 2px;
+    }
+
     .typing {
       display: inline-block;
       padding: 9px 13px;
@@ -228,9 +267,8 @@
       <div class="intro">
         歡迎參與本次 AI 客服使用體驗。
         <br><br>
-        請想像您最近在 MAVQI 購物平台購買了一件衣服，
-        原定昨日送達，但物流資訊已連續三天沒有更新，
-        至今仍未收到商品。
+        請想像您正在 MAVQI 相機店選購相機或相機配件，
+        希望透過 AI 客服找到符合自己需求的商品。
         <br><br>
         接下來請依照您的真實想法選擇回覆，
         完成模擬 AI 客服互動。
@@ -257,7 +295,17 @@
       message.classList.add("message", sender);
       message.innerHTML = text;
 
-      chatBox.appendChild(message);
+      const row = document.createElement("div");
+      row.className = "message-row " + sender + "-row";
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.setAttribute("role", "img");
+      avatar.setAttribute("aria-label", sender === "bot" ? "AI 客服頭貼" : "使用者頭貼");
+      avatar.innerHTML = sender === "bot"
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M2 12v4m20-4v4M9 16h6"/><circle cx="8.5" cy="12" r=".8" fill="currentColor"/><circle cx="15.5" cy="12" r=".8" fill="currentColor"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg>';
+      row.append(avatar, message);
+      chatBox.appendChild(row);
       scrollToBottom();
     }
 
@@ -304,148 +352,68 @@
       });
     }
 
-    // =====================================
-    // 高溫暖 AI 客服：四階段互動
-    // 每一階段有三個不同選項
-    // =====================================
-
-    const dialogueStages = [
-
-      // 第一階段：顧客反映配送異常
-      {
-        options: [
-          "我的包裹物流三天沒更新了",
-          "商品昨天就該送到，為什麼還沒到？",
-          "可以幫我確認包裹是不是出問題了嗎？"
-        ],
-
-        responses: [
-          "真的很抱歉讓您等了這麼久 😟 物流一直沒更新，一定會讓人擔心。我現在就幫您仔細確認。",
-
-          "原本期待昨天收到商品，卻遲遲沒送到，真的很不好意思 😔 我馬上幫您查詢原因。",
-
-          "當然可以！一直等不到包裹的消息難免會著急，我現在就幫您確認配送狀況 😊"
-        ],
-
-        common:
-          "查詢結果顯示：包裹目前仍在轉運中心。由於轉運站的資料同步異常，物流資訊已連續三天沒有更新，目前也沒有顯示包裹遺失的紀錄。"
-      },
-
-      // 第二階段：顧客詢問異常原因
-      {
-        options: [
-          "為什麼物流資訊會異常？",
-          "那包裹確定沒有遺失嗎？",
-          "目前包裹停在哪裡？"
-        ],
-
-        responses: [
-          "讓您一直看不到配送進度，真的很抱歉 😔 這次是轉運站的資料同步異常，造成物流資訊無法正常更新。",
-
-          "我理解您會擔心包裹是不是不見了 😟 目前系統沒有顯示遺失紀錄，不過還是需要留意後續配送更新喔。",
-
-          "讓您久等了！😊 目前紀錄顯示包裹仍在轉運中心，尚未出現新的配送節點。"
-        ],
-
-        common: ""
-      },
-
-      // 第三階段：顧客詢問配送及處理方式
-      {
-        options: [
-          "那大概什麼時候能送到？",
-          "可以幫我催促物流嗎？",
-          "如果再過兩天還沒收到怎麼辦？"
-        ],
-
-        responses: [
-          "我知道您一定很希望趕快收到商品 😔 很抱歉，現在還沒有辦法提供確切的送達時間。",
-
-          "當然可以！😊 我知道您已經等了好幾天，真的很不好意思，會協助提出催促配送請求。",
-
-          "如果過了兩天還是沒收到，一定會更讓人擔心 😟 您可以再聯繫我們，我們會協助繼續查詢。"
-        ],
-
-        common:
-          "目前已向物流端提出配送查詢及催促配送請求，但仍無法確認確切的到貨時間。您可以透過訂單頁面查看後續進度；若兩天後仍未收到，也可以再次聯繫客服。"
-      },
-
-      // 第四階段：顧客確認並結束服務
-      {
-        options: [
-          "了解，我會再留意訂單資訊",
-          "好的，謝謝你幫忙查詢",
-          "希望商品能趕快送到"
-        ],
-
-        responses: [
-          "謝謝您願意再等等！這次真的讓您費心了，希望很快就能有新的物流消息 😊",
-
-          "不客氣，也謝謝您的耐心 😊 很抱歉這次配送狀況造成困擾，希望商品能早點送到您手上。",
-
-          "我也希望您能儘快收到商品！再次為這次的延遲向您致歉，祝您今天順心 😊"
-        ],
-
-        common:
-          "最新配送狀態可於 MAVQI 訂單頁面查看；如果後續仍有配送問題，歡迎再次聯繫客服。"
-      }
-
-    ];
-
-    // =====================================
-    // 開始聊天
-    // =====================================
+    // 高溫暖組：相機、腳架、相機包；兩次三選一，依商品類別顯示需求。
+    const products = [
+  {
+    "name": "相機",
+    "opening": "我想找一款適合我的相機。",
+    "needs": [
+      "希望相機輕巧、擁有最新技術，而且價格親民。",
+      "希望相機攜帶方便、畫質清晰，而且適合旅行拍攝。",
+      "希望相機操作簡單、夜間拍攝效果好，而且電池續航力足夠。"
+    ]
+  },
+  {
+    "name": "相機腳架",
+    "opening": "我想找一款適合我的相機腳架。",
+    "needs": [
+      "希望腳架重量輕、方便攜帶，而且價格親民。",
+      "希望腳架穩定性高、耐用，而且高度可以調整。",
+      "希望腳架操作簡單、方便收納，而且適合旅行使用。"
+    ]
+  },
+  {
+    "name": "相機包",
+    "opening": "我想找一款適合我的相機包。",
+    "needs": [
+      "希望相機包輕巧、方便攜帶，而且價格親民。",
+      "希望相機包容量大、防水，而且保護性好。",
+      "希望相機包外型好看、方便拿取，而且適合日常使用。"
+    ]
+  }
+];
+    const smile = '<img class="inline-emoji" alt="微笑" src="data:image/webp;base64,UklGRswCAABXRUJQVlA4WAoAAAAgAAAAFAAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg3gAAAPAFAJ0BKhUAFAA+bTCRRqQioaEoDVCADYlsALEfkZQKL/skoiMwv+ILpf88zoBf9sY+/9lJjovAAP79+Rx6pN/wENu9h9HtmOntYt8NuN8jW8k+xcmMVVnQxCVEKIZT/v978tIpV+8+PxguJJ9N2vpz8XSeEvaIVhRV/20geoEfOUxrRwUP/T/mXZr/38lYDJ9Q/rb5Ffy649jb9lrKWL4+Hc+1fBy+QX5Ic6e+3Eux3n2XWcHpXe+lJL7sj+L4v2gHPMe3XD3bfOLYNWLZGQ3MerIVTa9XWL23twAAAA==">';
+    const sorry = '<img class="inline-emoji" alt="抱歉" src="data:image/webp;base64,UklGRsACAABXRUJQVlA4WAoAAAAgAAAAEgAAEAAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg0gAAAHAFAJ0BKhMAEQA+bSyTRiQioaEoDVCADYlsAL5dAC7AN5OlkB2kx2mlogXvSsEMbQCbKAAA/v4yXPQfxgYObieGLfH6vomc6N6ICe3BMbZSQ1p61txE5zQQ3xghDduOpmWgKBDo8kCkYjKxYxfb7H2kPJXc5OHOue3qJMOCYQkY7buzbBM61IhxHL/Ok19e6aP+2KNwuGzIm+Gb/Si6Ff/4PDD1Yftbpf79nXc+vHk6FY49oqGuvb7VW7hb33wXAdFfmTEySEnO1PuFjxmaEuAAAA==">';
 
     function startChat() {
       chatBox.innerHTML = "";
       controls.innerHTML = "";
-
       showTyping(() => {
-        addMessage(
-          "您好，我是 MAVQI 的 AI 客服 RYQI 😊 請問今天需要什麼協助？",
-          "bot"
-        );
-
-        showStage(0);
+        addMessage("您好！歡迎來到 MAVQI 相機店！" + smile + "我是您的數位助手，很高興為您服務！請問今天有什麼可以幫助您的嗎？", "bot");
+        showOptions(products.map(product => ({
+          text: product.opening,
+          action: () => askNeeds(product)
+        })));
       });
     }
 
-    // =====================================
-    // 顯示各階段選項
-    // =====================================
-
-    function showStage(stageIndex) {
-      const stage = dialogueStages[stageIndex];
-
-      showOptions(
-        stage.options.map((option, optionIndex) => ({
-          text: option,
-          action: () => handleSelection(stageIndex, optionIndex)
-        }))
-      );
+    function askNeeds(product) {
+      showTyping(() => {
+        addMessage("太好了！很高興能協助您挑選適合的" + product.name + "！" + smile + "想請問您，在挑選" + product.name + "時，有哪些功能或條件是您特別在意的呢？", "bot");
+        showOptions(product.needs.map(text => ({
+          text,
+          action: () => respondToNeed(product)
+        })));
+      });
     }
 
-    // =====================================
-    // 根據使用者選擇產生對應回覆
-    // =====================================
-
-    function handleSelection(stageIndex, optionIndex) {
-      const stage = dialogueStages[stageIndex];
-
+    function respondToNeed(product) {
       showTyping(() => {
-        let answer = stage.responses[optionIndex];
-
-        if (stage.common) {
-          answer += "<br><br>" + stage.common;
-        }
-
-        addMessage(answer, "bot");
-
-        if (stageIndex < dialogueStages.length - 1) {
-          showStage(stageIndex + 1);
-        } else {
+        addMessage("真的很抱歉，我剛才沒能正確理解您的需求，讓您多花時間了。" + sorry + "我剛上任，還有很多需要學習的地方，但我真的很希望能幫助您找到適合的" + product.name + "！", "bot");
+        showTyping(() => {
+          addMessage("可以麻煩您再換個方式告訴我您的需求嗎？我會努力理解並繼續協助您喔！非常感謝您的耐心與體諒！有任何問題都歡迎隨時告訴我喔！" + smile, "bot");
           showFinishButton();
-        }
+        }, 900);
       });
     }
 
