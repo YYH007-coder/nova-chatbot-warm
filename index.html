@@ -438,6 +438,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
    hintTimer=setTimeout(syncInvitation,Math.ceil(remaining))
  }
  document.addEventListener('visibilitychange',syncInvitation)
+ let finalInvitation=false
+ invitation.addEventListener('close',()=>{
+   if(started || finalInvitation)return
+   finalInvitation=true
+   invitation.querySelector('.browse').remove()
+   invitation.setAttribute('closedby','none')
+   remaining=10000
+   since=null
+   pending=true
+   syncInvitation()
+ })
+ invitation.addEventListener('cancel',event=>{
+   if(finalInvitation)event.preventDefault()
+ })
  function dismissHint(){
    pending=false
    clearTimeout(hintTimer)
