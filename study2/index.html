@@ -358,7 +358,7 @@ function favorite(i,b){
 filterBy(-1)
 function toggleChat(open){
  const box=document.querySelector('.chat-container')
- if(open){previous=document.activeElement;dismissHint();if(!started){started=true;startChat()}}
+ if(open){dismissHint();previous=document.activeElement;if(!started){started=true;startChat()}}
  box.hidden=!open
  document.body.classList.toggle('active',open)
  document.querySelector('.launch').setAttribute('aria-expanded',open)
@@ -386,10 +386,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
  <small>MAVQI　 /　 購物情境</small>
  <h2 id="taskTitle">確認服飾庫存</h2>
  <p>請想像您正在 MAVQI 服裝店選購服裝，希望透過 AI 客服確認您想購買的商品目前是否有庫存。</p>
- <p class="tip">請先瀏覽商品，再點選右下角的「與客服聊聊」或商品下方的「詢問客服」，依照您的真實想法選擇回覆。</p>
+ <p class="tip">請先瀏覽商品，再點選「與客服聊聊」或商品下方的「詢問客服」，依照您的真實想法選擇回覆。</p>
  <button class="main-button" onclick="beginShopping()">開始購物　→</button>
  </dialog>
- <aside hidden id="hint" role="status"><button aria-label="關閉提示" onclick="dismissHint()">×</button><b>RYQI　AI 線上客服</b><div>如需商品相關協助，請點選下方按鈕。</div></aside>
+ <dialog id="hint" aria-labelledby="inviteTitle" aria-describedby="inviteText">
+ <small>RYQI　 /　 AI 線上客服</small>
+ <h2 id="inviteTitle">想確認商品庫存嗎？</h2>
+ <p id="inviteText">點選「與客服聊聊」，向 AI 客服詢問您感興趣的商品是否有現貨。</p>
+ <button class="main-button" onclick="toggleChat(true)">與客服聊聊　→</button>
+ <button class="browse" onclick="dismissHint()">繼續瀏覽</button>
+ </dialog>
  <style>
  body:has(dialog[open]){overflow:hidden}
  dialog{border:0;border-radius:20px;padding:34px;width:min(450px,92vw);color:#193e37;box-shadow:0 16px 64px #0a241b26}
@@ -398,25 +404,45 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
  dialog p{line-height:1.85;font-size:16px;color:#273731}
  .tip{font-size:15px;padding:15px 17px;background:#eff5f2;border-radius:12px;margin:20px 0}
  dialog button:focus-visible{outline:2px solid #70978d;outline-offset:3px}
- #hint{position:fixed;bottom:96px;right:26px;background:white;border-radius:16px;padding:18px 20px;font-size:14px;box-shadow:0 5px 28px #152f2730;max-width:90vw}
- #hint div{margin-top:9px;line-height:1.6}
- #hint button{float:right;margin:-10px -10px 0 0;font-size:20px;width:34px;height:34px}
- #hint:after{content:"";position:absolute;bottom:-7px;right:50px;transform:rotate(45deg);background:white;width:16px;height:16px}
- @media(prefers-reduced-motion:no-preference){#hint{animation:enter .3s ease-out}.pulse{animation:pulse 1.4s 2}}
+ #hint{padding-bottom:14px}
+ #hint p{margin:0 0 22px}
+ .browse{width:100%;margin-top:5px;padding:12px;font-size:15px}
+ .browse:hover{text-decoration:underline}
+ @media(prefers-reduced-motion:no-preference){#hint[open]{animation:enter .22s ease-out}}
  @keyframes enter{from{opacity:0;transform:translateY(8px)}}
- @keyframes pulse{50%{box-shadow:0 0 0 8px #23665024}}
- @media(max-width:760px){dialog{padding:24px}#hint{bottom:87px;right:15px}main{margin-bottom:220px}}
+ @media(max-width:760px){dialog{padding:24px}}
  </style>
  <script>
- const taskDialog=document.querySelector('#task'),bubble=document.querySelector('#hint'),launcher=document.querySelector('.launch')
- let hintTimer,started=false
+ const taskDialog=document.querySelector('#task'), invitation=document.querySelector('#hint')
+ let started=false, pending=false, remaining=3000, since=null, hintTimer
  taskDialog.addEventListener('cancel',e=>e.preventDefault())
  taskDialog.showModal()
  function beginShopping(){
- taskDialog.close()
- hintTimer=setTimeout(()=>{if(!started){bubble.hidden=false;launcher.classList.add('pulse')}},3000)
+   taskDialog.close()
+   pending=true
+   syncInvitation()
  }
- function dismissHint(){clearTimeout(hintTimer);bubble.hidden=true;launcher.classList.remove('pulse')}
+ function syncInvitation(){
+   if(!pending)return
+   clearTimeout(hintTimer)
+   const now=performance.now()
+   if(since!==null)remaining-=now-since
+   since=null
+   if(document.hidden)return
+   if(remaining<=0){
+     pending=false
+     invitation.showModal()
+     return
+   }
+   since=now
+   hintTimer=setTimeout(syncInvitation,Math.ceil(remaining))
+ }
+ document.addEventListener('visibilitychange',syncInvitation)
+ function dismissHint(){
+   pending=false
+   clearTimeout(hintTimer)
+   if(invitation.open)invitation.close()
+ }
  </script>
  <script>
 
