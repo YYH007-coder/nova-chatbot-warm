@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>MAVQI｜RYQI AI 客服體驗</title>
+  <title>MAVQI｜相機店</title>
 
   <style>
     * {
@@ -254,10 +254,123 @@
   </style>
 </head>
 
-<body>
-  <div class="chat-container">
+<body><style>
+body{display:block;height:auto;overflow:auto;background:#fff;color:#1b2826;font-family:Arial,"Microsoft JhengHei",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0}
+[hidden]{display:none!important}
+header,nav,section,.line,.launch,.fav{display:flex;align-items:center}
+header,section,.line{justify-content:space-between}
+header{padding:22px 6%;border-bottom:1px solid #e3e6e5}
+header strong{font:900 28px Arial;letter-spacing:4px}
+nav{gap:30px;font-size:14px}
+main{width:88%;max-width:1250px;margin:44px auto 105px}
+small{letter-spacing:2px;color:#55726a;font-size:11px;font-weight:bold}
+h1{font-size:34px;letter-spacing:2px;margin:8px 0 0}
+section{margin:26px 0 20px;font-size:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{border-radius:30px;padding:9px 18px;background:#f3f5f4}
+.filters button[aria-pressed=true],.launch,.main-button,.main-button:hover{background:#193e37;color:white}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+article{position:relative}
+.photo{display:block;width:100%;aspect-ratio:1;position:relative;border-radius:6px;overflow:hidden;background:#efefec}
+.photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.photo span{position:absolute;bottom:10px;right:10px;padding:6px 10px;border-radius:20px;background:#ffffffed;font:600 13px Arial;color:#193e37}
+.photo:hover span{background:#193e37;color:white}
+.launch{z-index:1}.chat-container,#hint{z-index:2}
+@media(min-width:761px){main{margin-top:clamp(18px,4vh,44px);margin-bottom:165px}.grid{max-width:min(100%,max(825px,calc(300vh - 1420px)));margin:auto}}
 
-    <div class="chat-header">
+.fav{position:absolute;right:14px;top:14px;background:white;width:37px;height:37px;border-radius:50%;justify-content:center}
+.fav[aria-pressed=true] svg{fill:#193e37}
+.line{margin:17px 0 10px;font-size:17px}
+.ask{color:#365c54;font-size:14px;border-bottom:1px solid #97aaa4;padding-bottom:3px}
+.ask:hover{color:black}
+.launch{position:fixed;right:26px;bottom:23px;padding:15px 22px;border-radius:38px;gap:10px;box-shadow:0 4px 20px #102f292b;font-weight:bold}
+.active .launch{display:none}
+.chat-container{position:fixed;bottom:20px;right:22px;width:min(418px,96vw);height:min(640px,94dvh);box-shadow:0 12px 55px #13292438;border:1px solid #dee6e3;border-radius:18px}
+.chat-header{position:relative}
+.close{position:absolute;right:12px;top:12px;width:42px;height:42px;font-size:24px}
+.intro{font-size:15px;text-align:left;line-height:1.8;color:#344641;padding:20px 10px}
+.chat-box,.bot{background:#f4f7f6}
+.message.bot{background:white}
+.message.user,.avatar,.avatar svg{border-color:#193e37}
+.message.user,.bot-row .avatar{background:#193e37;color:white}
+.option-button,.option-button:hover{color:#193e37;border-color:#72948b}
+.option-button:hover{background:#edf6f2}
+.controls{max-height:48%;overflow:auto}
+@media(max-width:760px){
+header{padding:18px 5%}header strong{font-size:22px}nav{gap:15px;font-size:13px}
+main{width:90%;margin-top:26px}h1{font-size:26px}
+section{margin:18px 0}.filters button{font-size:13px;padding:8px 11px}
+#count{display:none}.grid{gap:24px 12px;grid-template-columns:repeat(2,1fr)}
+.fav{top:6px;right:6px;width:30px;height:30px}.line{display:grid;gap:6px;font-size:15px;margin:10px 0}
+.launch{bottom:15px;right:15px}
+.chat-container{width:100%;right:0;bottom:0;height:92dvh;border-radius:18px 18px 0 0}
+body.active{overflow:hidden}
+}
+</style>
+<header><strong>MAVQI</strong><nav><button onclick="filterBy(-1)">全部商品</button><button onclick="filterBy(-2)">我的收藏（<span id="total">0</span>）</button></nav></header>
+<main>
+<small>CAMERAS & ACCESSORIES</small>
+<h1>相機店</h1>
+<section><div class="filters"></div><span id="count"></span></section>
+<div class="grid"></div>
+<p id="empty" hidden>還沒有收藏的商品。點選商品右上角的愛心就能加入收藏。</p>
+</main>
+<button class="launch" onclick="toggleChat(true)" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 17a9 9 0 1 1 4 3l-5 1z"/><path d="M8 10h8m-8 4h5"/></svg>與客服聊聊</button>
+<script>
+const items=[["數位相機", "23,800", "相機"], ["相機腳架", "1,680", "腳架"], ["相機包", "1,280", "相機包"]], saved=new Set(), grid=document.querySelector('.grid'),filters=document.querySelector('.filters')
+const gallery=[[1, 5], [10, 0], [6, 9]]
+const position=[0,0,0]
+function changePhoto(i,button){
+ const pictures=gallery[i]
+ const next=position[i]=(position[i]+1)%pictures.length
+ const id=pictures[next]
+ const img=button.querySelector('img')
+ img.src='products/'+id+'.webp'
+ img.style.objectPosition=({5:'17% center',2:'97% center',13:'92% center',12:'80% center',11:'23% center',10:'center 23%',0:'center 28%',3:'center 69%'})[id]||'center'
+ img.alt=items[i][0]+' 示意照 '+(next+1)
+ button.querySelector('span').textContent=(next+1)+' / '+pictures.length+'　›'
+ button.setAttribute('aria-label',img.alt+'，共 '+pictures.length+' 張，點按換圖')
+}
+let current=-1,previous
+items.forEach(([name,price],i)=>{
+ grid.insertAdjacentHTML('beforeend',`<article><button class="photo" onclick="changePhoto(${i},this)"><img alt=""><span></span></button><button class="fav" aria-label="收藏${name}" aria-pressed="false" onclick="favorite(${i},this)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21 3 12C-2 5 6 0 12 6c6-6 14-1 9 6Z"/></svg></button><div class="line"><b>${name}</b><span>NT$ ${price}</span></div><button class="ask" onclick="toggleChat(true)">詢問客服 ↗</button></article>`)
+ position[i]=-1
+ changePhoto(i,grid.children[i].querySelector('.photo'))
+})
+;['全部',...items.map(x=>x[2])].forEach((name,i)=>filters.insertAdjacentHTML('beforeend',`<button onclick="filterBy(${i-1})">${name}</button>`))
+function filterBy(n){
+ current=n
+ Array.from(filters.children).forEach((b,i)=>b.setAttribute('aria-pressed',n===i-1))
+ Array.from(grid.children).forEach((a,i)=>a.hidden=!(n===-1||n===i||n===-2&&saved.has(i)))
+ const size=grid.querySelectorAll('article:not([hidden])').length
+ document.querySelector('#count').textContent='共 '+size+' 件商品'
+ document.querySelector('#empty').hidden=!!size
+ document.querySelector('h1').textContent=n===-2?'我的收藏':'相機店'
+}
+function favorite(i,b){
+ if(saved.has(i))saved.delete(i)
+ else saved.add(i)
+ b.setAttribute('aria-pressed',saved.has(i))
+ document.querySelector('#total').textContent=saved.size
+ filterBy(current)
+}
+filterBy(-1)
+function toggleChat(open){
+ const box=document.querySelector('.chat-container')
+ if(open){previous=document.activeElement;dismissHint();if(!started){started=true;startChat()}}
+ box.hidden=!open
+ document.body.classList.toggle('active',open)
+ document.querySelector('.launch').setAttribute('aria-expanded',open)
+ if(open){box.querySelector('.close').focus();box.querySelector('.chat-box').scrollTop=box.querySelector('.chat-box').scrollHeight}
+ else previous?.focus()
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('active'))toggleChat(false)})
+</script>
+
+  <div class="chat-container" hidden role="region" aria-label="線上客服">
+
+    <div class="chat-header"><button class="close" aria-label="縮小客服" onclick="toggleChat(false)">−</button>
       <div class="chat-title">
         <span class="brand-wordmark">MAVQI</span><span class="assistant-name">RYQI AI 客服</span>
       </div>
@@ -266,27 +379,46 @@
       </div>
     </div>
 
-    <div class="chat-box" id="chatBox">
-      <div class="intro">
-        歡迎參與本次 AI 客服使用體驗。
-        <br><br>
-        請想像您正在 MAVQI 相機店選購相機或相機配件，
-        希望透過 AI 客服找到符合自己需求的商品。
-        <br><br>
-        接下來請依照您的真實想法選擇回覆，
-        完成模擬 AI 客服互動。
+    <div class="chat-box" id="chatBox" role="log">
       </div>
-    </div>
-
-    <div class="controls" id="controls">
-      <button class="main-button" onclick="startChat()">
-        開始客服體驗
-      </button>
-    </div>
-
-  </div>
-
-  <script>
+ <div class="controls" id="controls"></div></div>
+ <dialog id="task" aria-labelledby="taskTitle">
+ <small>MAVQI　 /　 購物情境</small>
+ <h2 id="taskTitle">挑選攝影器材</h2>
+ <p>請想像您正在 MAVQI 相機店選購相機或相機配件，希望透過 AI 客服找到符合自己需求的商品。</p>
+ <p class="tip">請先瀏覽商品，再點選右下角的「與客服聊聊」或商品下方的「詢問客服」，依照您的真實想法選擇回覆。</p>
+ <button class="main-button" onclick="beginShopping()">開始購物　→</button>
+ </dialog>
+ <aside hidden id="hint" role="status"><button aria-label="關閉提示" onclick="dismissHint()">×</button><b>RYQI　AI 線上客服</b><div>如需商品相關協助，請點選下方按鈕。</div></aside>
+ <style>
+ body:has(dialog[open]){overflow:hidden}
+ dialog{border:0;border-radius:20px;padding:34px;width:min(450px,92vw);color:#193e37;box-shadow:0 16px 64px #0a241b26}
+ dialog::backdrop{background:#0d211c66;backdrop-filter:blur(3px)}
+ dialog h2{margin:14px 0;font-size:26px}
+ dialog p{line-height:1.85;font-size:16px;color:#273731}
+ .tip{font-size:15px;padding:15px 17px;background:#eff5f2;border-radius:12px;margin:20px 0}
+ dialog button:focus-visible{outline:2px solid #70978d;outline-offset:3px}
+ #hint{position:fixed;bottom:96px;right:26px;background:white;border-radius:16px;padding:18px 20px;font-size:14px;box-shadow:0 5px 28px #152f2730;max-width:90vw}
+ #hint div{margin-top:9px;line-height:1.6}
+ #hint button{float:right;margin:-10px -10px 0 0;font-size:20px;width:34px;height:34px}
+ #hint:after{content:"";position:absolute;bottom:-7px;right:50px;transform:rotate(45deg);background:white;width:16px;height:16px}
+ @media(prefers-reduced-motion:no-preference){#hint{animation:enter .3s ease-out}.pulse{animation:pulse 1.4s 2}}
+ @keyframes enter{from{opacity:0;transform:translateY(8px)}}
+ @keyframes pulse{50%{box-shadow:0 0 0 8px #23665024}}
+ @media(max-width:760px){dialog{padding:24px}#hint{bottom:87px;right:15px}main{margin-bottom:220px}}
+ </style>
+ <script>
+ const taskDialog=document.querySelector('#task'),bubble=document.querySelector('#hint'),launcher=document.querySelector('.launch')
+ let hintTimer,started=false
+ taskDialog.addEventListener('cancel',e=>e.preventDefault())
+ taskDialog.showModal()
+ function beginShopping(){
+ taskDialog.close()
+ hintTimer=setTimeout(()=>{if(!started){bubble.hidden=false;launcher.classList.add('pulse')}},3000)
+ }
+ function dismissHint(){clearTimeout(hintTimer);bubble.hidden=true;launcher.classList.remove('pulse')}
+ </script>
+ <script>
 
     const chatBox = document.getElementById("chatBox");
     const controls = document.getElementById("controls");
