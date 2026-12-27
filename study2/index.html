@@ -577,7 +577,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
       showTyping(() => {
         addMessage("真的很抱歉，我不太理解您的意思。" + sorry, "bot");
         showTyping(() => {
-          addMessage("我剛上任，還有很多需要學習的地方，真的很抱歉沒能順利回答您的問題。但我真的很希望能幫助您，也會努力學習，希望能提供讓您滿意的服務！" + smile + "可以請您再給我一次機會，換個方式告訴我您的需求嗎？我會繼續努力理解並協助您喔！非常感謝您的耐心與包涵！", "bot");
+          addMessage("我剛上任，還有很多需要學習的地方，真的很抱歉沒能順利回答您的問題。但我真的很努力想回答您的所有問題並讓您滿意！" + smile + "可以請您再給我一次機會，換個方式告訴我您的需求嗎？我會繼續努力理解並協助您喔~非常感謝您！", "bot");
           showOptions(product.needs.map(text => ({
             text,
             action: secondFailure
@@ -588,9 +588,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
 
     function secondFailure() {
       showTyping(() => {
-        addMessage("真的非常抱歉，我還是不太理解您的意思，讓您再次花時間說明了。" + sorry + "我剛上任，還有很多需要學習的地方，但我真的很努力想回答您的問題，也非常希望能幫助您！", "bot");
+        addMessage("真的非常抱歉，我還是不太理解您的意思，讓您再次花時間說明了。" + sorry + "我剛上任，還有很多需要學習的地方，但我真的很努力想回答您的所有問題並讓您滿意！", "bot");
         showTyping(() => {
-          addMessage("雖然這次仍然沒能順利回答您的問題，但我會繼續努力學習，希望您能再多給我一點耐心與包涵！非常感謝您的理解與體諒！如果之後還有任何問題，都歡迎隨時告訴我喔！" + smile, "bot");
+          addMessage("雖然這次仍然沒能順利回答您的問題，但我會繼續努力學習，希望您能再多給我一點耐心與包涵！非常感謝您的理解與體諒！如果之後還有任何問題，都歡迎隨時告訴我喔~" + smile, "bot");
           showFinishButton();
         }, 900);
       });
